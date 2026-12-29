@@ -4,6 +4,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -21,6 +23,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+      - name: Check that the release tag matches the version in the firmware
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: grep -qF "#define FWOPT_VERSION \"${TAG#v}\"" main/families/c5_c6_c61/c5_opt_caps.h
       - name: Test artifact export
         run: python3 -m unittest discover -s tests
       - id: catalog
@@ -61,10 +68,10 @@ jobs:
         shell: bash
         env:
           PROFILE: ${{ matrix.id }}
-          FIRMWARE_VERSION: ${{ github.sha }}
+          FIRMWARE_VERSION: ${{ github.event.release.tag_name || github.sha }}
         run: |
           source .esp-idf/export.sh
-          python tools/build_firmware.py --profile "$PROFILE" --version "$FIRMWARE_VERSION" --output artifacts
+          python tools/build_firmware.py --profile "$PROFILE" --version "${FIRMWARE_VERSION#v}" --output artifacts
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
@@ -103,3 +110,22 @@ jobs:
           path: firmware/
           if-no-files-found: error
           retention-days: 90
+
+  release:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware-esp32c5
+          path: firmware
+      # The Ladle app downloads these: manifest.json lists the other files and their checksums.
+      - name: Attach the ESP32-C5 firmware to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" firmware/manifest.json firmware/esp32c5/*.bin --clobber
