@@ -1,3 +1,17 @@
+# Ladle firmware (ESPsoup fork for the ESP32-C5)
+
+A fork of [ESPsoup firmware](https://github.com/pit711/espsoup-firmware) for the Ladle Mac app. It is not affiliated with
+ESPsoup or ESPARGOS. Everything ESPsoup does is unchanged and it still only receives. Two things differ:
+
+* **Wi-Fi packet headers while capturing** (`WPKT`): who sent each packet, how strong it was and when, on the tuned channel.
+  Packet contents are never kept or sent. See [docs/wifi-packets.md](docs/wifi-packets.md).
+* **Reliable manual gain**, from ESP-SDR. Before it, about 3-6 % of `GAIN MANUAL` commands left another gain active in most
+  of our tests on two boards.
+
+Version: `FWOPT?` answers `FWOPT 0.7.1-ladle.1 espsoup rx-only C5`. Build with `./build-docker.sh` or as described below.
+
+---
+
 # ESPsoup firmware (ESP-SDR fork for the ESP32-C5)
 
 This is **ESPsoup firmware**, a fork of [ESPARGOS ESP-SDR](https://github.com/ESPARGOS/esp-sdr)

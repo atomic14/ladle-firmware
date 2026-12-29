@@ -5,6 +5,7 @@
 /cmake-build-*/
 /managed_components/
 /artifacts/
+/out/
 
 # Generated local configurations; retain source defaults
 /sdkconfig

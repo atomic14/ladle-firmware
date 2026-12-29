@@ -13,6 +13,15 @@ The ESPsoup additions (the ESP32-C5 extensions described in
 docs/espsoup-c5.md and the files marked "ESPsoup contributors") are licensed
 under GPL-3.0-or-later, like the rest of ESP-SDR.
 
+Ladle firmware is a fork of ESPsoup firmware
+(https://github.com/pit711/espsoup-firmware, commit 085c752).
+
+  Ladle additions:    Copyright (C) 2026 Chris Greening
+
+They are licensed under GPL-3.0-or-later: wifi_packets.h, its test and its
+documentation. The manual gain fix (main/common/rx_gain_force.h and its use in
+burst_gain.h) is from ESP-SDR, commits ad94f72, 4cd7b56 and 18edfec.
+
 Ported and inspired parts
 -------------------------
 
