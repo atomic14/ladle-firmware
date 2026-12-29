@@ -42,6 +42,10 @@ extern void phy_rfrx_sat_rst(unsigned);
 static unsigned gain_init_saved, gain_threshold_saved;
 static bool gain_defaults_saved;
 #endif
+#if CONFIG_IDF_TARGET_ESP32C5
+#include "rx_gain_force.h"
+static void gain_write(unsigned manual, unsigned index) { force_rx_gain(manual, index, 0); }
+#endif
 static void gain_apply(void) {
     bool manual=gain_mode==GAIN_MANUAL;
     if(gain_code>gain_max())gain_code=gain_max();
@@ -60,6 +64,10 @@ static void gain_apply(void) {
     force_rx_gain(manual,gain_code);
     /* Keep the Bluetooth receiver running even when releasing forced gain. */
     bt_rx_force(1);
+#elif CONFIG_IDF_TARGET_ESP32C5
+    /* From ESP-SDR (ad94f72, 4cd7b56, 18edfec): one write now and then leaves another gain active. */
+    rx_gain_force(gain_write,manual,gain_code);
+    if(manual)rx_gain_reload(BURST_GAIN_REG,gain_code);
 #else
     force_rx_gain(manual,gain_code,0);
 #endif
